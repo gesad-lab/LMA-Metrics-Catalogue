@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMA Evaluation Metrics for Software Engineering Catalogue </title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --outcome: #dcfce7;
+            --outcome-text: #166534;
+            --process: #dbeafe;
+            --process-text: #1e40af;
+            --product: #fef3c7;
+            --product-text: #92400e;
+            --framework: #f3e8ff;
+            --framework-text: #6b21a8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 1rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .search-container {
+            margin: 2rem auto;
+            max-width: 600px;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            font-size: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        #searchInput:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            min-width: 1000px;
+        }
+
+        thead {
+            background-color: #f1f5f9;
+            position: sticky;
+            top: 0;
+        }
+
+        th {
+            padding: 1.25rem 1.5rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 1.1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+            font-size: 0.9rem;
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .cat-outcome { background: var(--outcome); color: var(--outcome-text); }
+        .cat-process { background: var(--process); color: var(--process-text); }
+        .cat-product { background: var(--product); color: var(--product-text); }
+        .cat-framework { background: var(--framework); color: var(--framework-text); }
+
+        .type-label {
+            display: block;
+            margin-top: 4px;
+            font-style: italic;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .reference-cell {
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .example-cell {
+            color: #475569;
+            line-height: 1.4;
+        }
+
+        /* Observations Styling */
+        .observations {
+            background: #f1f5f9;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .observations h3 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .obs-item {
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            body { padding: 1rem; }
+            header h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>LMA Evaluation Metrics for Software Engineering Catalogue</h1>
+        <p>A comprehensive open-source catalogue of evaluation metrics for LLM-Based Multi-Agent systems in Software Engineering.</p>
+    </header>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Search by name, category, reference or example...">
+    </div>
+
+    <div class="table-container">
+        <table id="metricsTable">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Metric Name</th>
+                    <th>Description</th>
+                    <th>Example of Use</th>
+                    <th>Reference</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="badge cat-outcome">Outcome</span></td>
+                    <td><strong>Completeness</strong><span class="type-label">Objective</span></td>
+                    <td>Measures the software's ability to fulfill code completion in software development, quantified as the percentage of software without any "placeholder" code snippets.</td>
+                    <td class="example-cell">Useful for identifying if the agents left "TODO" comments or incomplete logic in complex modules.</td>
+                    <td class="reference-cell">ChatDev, Croto, IER</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-outcome">Outcome</span></td>
+                    <td><strong>Executability¹</strong><span class="type-label">Objective</span></td>
+                    <td>Assesses the software's ability to run correctly within a compilation environment, quantified as the percentage of software that compiles successfully and can run directly.</td>
+                    <td class="example-cell">Used to verify if the generated code structure is syntactically correct and capable of being built in a standard environment.</td>
+                    <td class="reference-cell">ChatDev, Croto, IER</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-outcome">Outcome</span></td>
+                    <td><strong>Executability²</strong><span class="type-label">Subjective</span></td>
+                    <td>Evaluates from a human perspective whether the software application is a complete failure or meets the task specifications to some extent, using a score from "failure" to "flawless".</td>
+                    <td class="example-cell">Applied when a qualitative human assessment is needed to judge if the software's behavior feels "flawless" or "broken."</td>
+                    <td class="reference-cell">MetaGPT, AgileGen</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-outcome">Outcome</span></td>
+                    <td><strong>Executability³ †</strong><span class="type-label">Objective</span></td>
+                    <td>Assesses the generated software against expected requirements to determine the success rate in meeting them, given by the ratio between requirements met and total requirements.</td>
+                    <td class="example-cell">Used to cross-check the final output against the list of features requested in the initial prompt.</td>
+                    <td class="reference-cell">AgileCoder</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-outcome">Outcome</span></td>
+                    <td><strong>Success Rate †</strong><span class="type-label">Objective</span></td>
+                    <td>Denotes the number of tasks successfully completed by the agent divided by the total number of tasks.</td>
+                    <td class="example-cell">Used to cross-check the final output against the list of features requested in the initial prompt.</td>
+                    <td class="reference-cell">AutoGen, TOP</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-outcome">Outcome</span></td>
+                    <td><strong>Consistency</strong><span class="type-label">Objective</span></td>
+                    <td>Measures how closely the generated software aligns with the original requirement description, quantified as the cosine distance between embeddings of text and code.</td>
+                    <td class="example-cell">Helpful for measuring how well the technical implementation aligns with the high-level business requirements or documentation.</td>
+                    <td class="reference-cell">ChatDev, Croto, IER</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-outcome">Outcome</span></td>
+                    <td><strong>Quality</strong><span class="type-label">Objective</span></td>
+                    <td>Assesses the overall software quality, computed as the product of completeness, executability, and consistency.</td>
+                    <td class="example-cell">Used as a consolidated final score to balance different aspects like correctness, logic, and adherence to rules.</td>
+                    <td class="reference-cell">ChatDev, Croto, IER</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-outcome">Outcome</span></td>
+                    <td><strong>Pass@k</strong><span class="type-label">Objective</span></td>
+                    <td>Evaluates functional accuracy of the top-𝑘 generated codes.</td>
+                    <td class="example-cell">Ideal for evaluating the reliability of a framework by checking if it can produce at least one working solution across multiple independent trials.</td>
+                    <td class="reference-cell">MetaGPT, AgileCoder, AgileGen</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-outcome">Outcome</span></td>
+                    <td><strong>Pass@1</strong><span class="type-label">Objective</span></td>
+                    <td>Evaluates functional accuracy considering 𝑘 = 1.</td>
+                    <td class="example-cell">Used to measure the "zero-shot" accuracy of the framework in providing a correct solution on the very first attempt.</td>
+                    <td class="reference-cell">MetaGPT, AgileCoder, AgileGen, SOA</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-outcome">Outcome</span></td>
+                    <td><strong>Human Revision Cost</strong><span class="type-label">Objective</span></td>
+                    <td>Refers to times of manual code corrections, with problems like package import errors, incorrect class names, or incomplete reference paths.</td>
+                    <td class="example-cell">Useful for estimating the effort required by a senior developer to take the agent's output and make it ready for production.</td>
+                    <td class="reference-cell">MetaGPT</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-outcome">Outcome</span></td>
+                    <td><strong>K-executions to success</strong><span class="type-label">Objective</span></td>
+                    <td>Measures the number of complete generation–execution cycles required for a functional program that meets minimal task requirements.</td>
+                    <td class="example-cell">Applied to measure the framework's stability by counting how many full restarts/runs are needed to get a usable result.</td>
+                    <td class="reference-cell">NEW</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-outcome">Outcome</span></td>
+                    <td><strong>Ease of Use</strong><span class="type-label">Subjective</span></td>
+                    <td>Evaluates the generated software's ease of use via a Likert scale.</td>
+                    <td class="example-cell">Used to evaluate the end-user experience and intuitive design of the applications generated by the agents.</td>
+                    <td class="reference-cell">NEW</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-outcome">Outcome</span></td>
+                    <td><strong>Error-free Execution</strong><span class="type-label">Objective</span></td>
+                    <td>Assesses the program's ability to run without errors.</td>
+                    <td class="example-cell">A simple go/no-go test to see if the program runs its main workflow without crashing or throwing exceptions.</td>
+                    <td class="reference-cell">MegaAgent</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-outcome">Outcome</span></td>
+                    <td><strong>CodeBLEU</strong><span class="type-label">Objective</span></td>
+                    <td>Automatic code evaluation metric capturing syntax, semantics, data flow, and structure.</td>
+                    <td class="example-cell">Used to objectively compare the generated code's structural quality against established industry coding standards.</td>
+                    <td class="reference-cell">AgileGen</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-outcome">Outcome</span></td>
+                    <td><strong>Sounds Good</strong><span class="type-label">Objective</span></td>
+                    <td>Boolean indicator of whether a generated artifact meets a minimal set of structural and technological requirements specified in the prompt.</td>
+                    <td class="example-cell">A quick validation to ensure the framework produced all necessary auxiliary files, like READMEs and configuration files.</td>
+                    <td class="reference-cell">NEW</td>
+                </tr>
+
+                <tr>
+                    <td><span class="badge cat-process">Process</span></td>
+                    <td><strong>Time & Duration (s)</strong><span class="type-label">Objective</span></td>
+                    <td>Total task execution time, in seconds.</td>
+                    <td class="example-cell">Used to assess the speed of the framework and its feasibility for real-time or time-sensitive development tasks.</td>
+                    <td class="reference-cell">All</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-process">Process</span></td>
+                    <td><strong>Cost & Total Tokens</strong><span class="type-label">Objective</span></td>
+                    <td>Cost of execution, given by the number of tokens consumed (input + output).</td>
+                    <td class="example-cell">Essential for monitoring the economic efficiency and scalability of the multi-agent system.</td>
+                    <td class="reference-cell">All</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-process">Process</span></td>
+                    <td><strong>Number of Utterances</strong><span class="type-label">Objective</span></td>
+                    <td>Number of messages exchanged between agents.</td>
+                    <td class="example-cell">Used to analyze the intensity of communication required between agents to reach a consensus or solution.</td>
+                    <td class="reference-cell">ChatDev, Croto</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-process">Process</span></td>
+                    <td><strong>Number of Self-Reflection</strong><span class="type-label">Objective</span></td>
+                    <td>Number of times agents reflected upon the output.</td>
+                    <td class="example-cell">Helpful for understanding the agent's internal "thinking" process and its ability to self-correct before finishing.</td>
+                    <td class="reference-cell">ChatDev, Croto</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-process">Process</span></td>
+                    <td><strong>Productivity</strong><span class="type-label">Objective</span></td>
+                    <td>Token usage divided by lines of code, representing token consumption per line.</td>
+                    <td class="example-cell">Used to measure the "output per unit of effort," comparing resource consumption against the volume of code produced.</td>
+                    <td class="reference-cell">MetaGPT</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-process">Process</span></td>
+                    <td><strong>Input Token</strong><span class="type-label">Objective</span></td>
+                    <td>Number of input tokens consumed during execution.</td>
+                    <td class="example-cell">Essential for monitoring the economic efficiency and scalability of the multi-agent system.</td>
+                    <td class="reference-cell">All</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-process">Process</span></td>
+                    <td><strong>Output Token</strong><span class="type-label">Objective</span></td>
+                    <td>Number of output tokens consumed during execution.</td>
+                    <td class="example-cell">Essential for monitoring the economic efficiency and scalability of the multi-agent system.</td>
+                    <td class="reference-cell">All</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-process">Process</span></td>
+                    <td><strong>Time / Agent (s)</strong><span class="type-label">Objective</span></td>
+                    <td>Total execution time divided by number of agents used.</td>
+                    <td class="example-cell">Used to evaluate the efficiency of agent coordination by measuring the average time spent per agent role during the development process.</td>
+                    <td class="reference-cell">MegaAgent</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-process">Process</span></td>
+                    <td><strong>Rework Ratio</strong><span class="type-label">Objective</span></td>
+                    <td>Proportion of code modified, rewritten, or discarded during self-reflection or critique phases.</td>
+                    <td class="example-cell">Applied to identify stages in the pipeline where agents frequently overwrite or discard each other's work.</td>
+                    <td class="reference-cell">NEW</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-process">Process</span></td>
+                    <td><strong>Number of Human Clarifications</strong><span class="type-label">Objective</span></td>
+                    <td>Total number of clarification requests made by agents to human participants.</td>
+                    <td class="example-cell">Used to measure the degree of agent autonomy versus the need for human guidance.</td>
+                    <td class="reference-cell">NEW</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-process">Process</span></td>
+                    <td><strong>Human Clarification Score</strong><span class="type-label">Subjective</span></td>
+                    <td>Quality of human clarifications, measured by Likert scale.</td>
+                    <td class="example-cell">Useful for evaluating if the agent's questions to the human are relevant and necessary for the task's progress.</td>
+                    <td class="reference-cell">NEW</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-process">Process</span></td>
+                    <td><strong>Iteration Count</strong><span class="type-label">Objective</span></td>
+                    <td>Total iterative cycles until stopping condition; each iteration = one production–verification loop.</td>
+                    <td class="example-cell">Applied to observe the internal "trial-and-error" loops the framework performs during a single execution.</td>
+                    <td class="reference-cell">NEW</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-process">Process</span></td>
+                    <td><strong>Time per Iteration</strong><span class="type-label">Objective</span></td>
+                    <td>Time divided by Iteration Count.</td>
+                    <td class="example-cell">Used to identify bottlenecks by measuring how long each internal refinement cycle takes.</td>
+                    <td class="reference-cell">NEW</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-process">Process</span></td>
+                    <td><strong>Tokens per Agent</strong><span class="type-label">Objective</span></td>
+                    <td>Tracks the number of input/output tokens processed per agent.</td>
+                    <td class="example-cell">Useful for identifying which specific role (e.g., Manager, Coder, Reviewer) is the most "expensive" or active.</td>
+                    <td class="reference-cell">NEW</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-process">Process</span></td>
+                    <td><strong>Pro_Code</strong><span class="type-label">Objective</span></td>
+                    <td>Ratio of code tokens to total tokens, defined as Code/(Input + Output Tokens).</td>
+                    <td class="example-cell">Used to filter out conversational "noise" and focus only on the actual programming logic generated.</td>
+                    <td class="reference-cell">AgileGen</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-product">Product</span></td>
+                    <td><strong>Number of chars and tokens of Pure Code</strong><span class="type-label">Objective</span></td>
+                    <td>Number of characters and tokens of code, excluding comments and docstrings.</td>
+                    <td class="example-cell">Used to quantify the actual size of the functional software produced, ignoring documentation.</td>
+                    <td class="reference-cell">SOA</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-product">Product</span></td>
+                    <td><strong>Code Amount per Function</strong><span class="type-label">Objective</span></td>
+                    <td>Code generated by each agent function.</td>
+                    <td class="example-cell">Helpful for analyzing the granularity and modularity of the functions created by the agents.</td>
+                    <td class="reference-cell">SOA</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-product">Product</span></td>
+                    <td><strong>Messages / LOC</strong><span class="type-label">Objective</span></td>
+                    <td>Ratio between exchanged messages and lines of code in final output.</td>
+                    <td class="example-cell">Applied to understand the "communication overhead" (how much talk is needed for every line of code).</td>
+                    <td class="reference-cell">NEW</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-product">Product</span></td>
+                    <td><strong>Amount of Dead Code</strong><span class="type-label">Objective</span></td>
+                    <td>Number of unused modules, classes, or functions.</td>
+                    <td class="example-cell">Used to evaluate the cleanliness of the output by identifying unused or redundant code blocks.</td>
+                    <td class="reference-cell">NEW</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-product">Product</span></td>
+                    <td><strong>Number of Errors</strong><span class="type-label">Objective</span></td>
+                    <td>Total number of errors in generated programs that fail to run.</td>
+                    <td class="example-cell">Used to track the frequency of common coding mistakes that require post-generation fixing.</td>
+                    <td class="reference-cell">AgileCoder</td>
+                </tr>
+
+                <tr>
+                    <td><span class="badge cat-framework">Framework</span></td>
+                    <td><strong>UEQ</strong><span class="type-label">Subjective</span></td>
+                    <td>Set of end-user questions to evaluate generated applications.</td>
+                    <td class="example-cell">Used to capture the subjective satisfaction and perceived efficiency of the developers using the framework.</td>
+                    <td class="reference-cell">AgileGen</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-framework">Framework</span></td>
+                    <td><strong>Human Involvement</strong><span class="type-label">Objective</span></td>
+                    <td>Whether and how the framework allows human participation during execution.</td>
+                    <td class="example-cell">Useful for classifying the framework's workflow</td>
+                    <td class="reference-cell">Autogen, MetaGPT, AgileGen</td>
+                </tr>
+                <tr>
+                    <td><span class="badge cat-framework">Framework</span></td>
+                    <td><strong>Framework Ease of Use</strong><span class="type-label">Subjective</span></td>
+                    <td>Evaluates framework usability using a Likert scale.</td>
+                    <td class="example-cell">Applied to evaluate the setup complexity and the learning curve for new users of the system.</td>
+                    <td class="reference-cell">NEW</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="observations">
+        <h3>General Observations</h3>
+        <div class="obs-item">
+            <strong>Observation 1:</strong> Executability (versions 1, 2, and 3): Different versions of the Executability metric measure executability from alternative perspectives.
+        </div>
+        <div class="obs-item">
+            <strong>Observation 2:</strong> <strong>†</strong> : Metrics with different names (Executability³ and Success Rate) that measure the same concept.
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+        let filter = this.value.toUpperCase();
+        let rows = document.querySelector("#metricsTable tbody").rows;
+        
+        for (let i = 0; i < rows.length; i++) {
+            let cells = rows[i].cells;
+            let match = false;
+            for(let j = 0; j < cells.length; j++) {
+                if (cells[j].innerText.toUpperCase().indexOf(filter) > -1) {
+                    match = true;
+                    break;
+                }
+            }
+            rows[i].style.display = match ? "" : "none";
+        }
+    });
+</script>
+
+</body>
+</html>
